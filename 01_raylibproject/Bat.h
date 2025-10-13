@@ -1,0 +1,42 @@
+#pragma once
+#include "raylib.cpp/raylib-cpp.hpp"
+
+#include "Player.h"
+
+class Bat
+{
+public:
+	Bat(Texture2D SpriteSheet);
+	void Update(float delta);
+	void Draw();
+	void Spawn(Vector2 spawnPos);
+	void CheckBulletCollision(std::vector<Bullet>& bullets);
+	bool CheckPlayerCollision(Rectangle playerBounds);
+	int score = 0;
+
+private:
+	Texture2D Sprite;
+	Rectangle frameRec;
+	int frameWidth, frameHeight;
+	int currentFrame;
+	float timer;
+	float frameTime;
+	
+	 
+	struct Bot
+	{
+		Vector2 position;
+		int currentFrame;
+		Rectangle frameRec;
+		int health = 1;
+		bool active = true; 
+
+		bool popping = false;
+		float popTimer = 0.0f;
+		float popFrameTime = 0.4f;
+		int popFrame = 0;
+	};
+	std::vector<Bot> bots;
+	float spawnTimer;
+};
+
