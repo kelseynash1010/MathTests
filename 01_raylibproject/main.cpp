@@ -1,6 +1,6 @@
 #include "raylib.h"
 #include "raylib.cpp/raylib-cpp.hpp"
-#include "Vector2.h"
+
 #include <cmath>
 #include "Player.h"
 #include "Bat.h"
@@ -46,7 +46,7 @@ int main(void)
     Texture2D appleTexture = LoadTexture("finalapple.png");
     Texture2D healthdownTexture = LoadTexture("health.png");
     Texture2D healthupTexture = LoadTexture("healthup.png");
-    Texture2D monsterTexture = LoadTexture("monster.png");
+    Texture2D monsterTexture = LoadTexture("m2.png");
 
     Texture2D bg = LoadTexture("frame3.png");
     Texture2D btn = LoadTexture("darkbutton.png");

@@ -1,12 +1,13 @@
 #include "monster.h"
 
+// example change
 
 const int screenWidth = 800;
 const int screenHeight = 449;
 
 Monster::Monster(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f), speed(150.0f)
 {
-	frameWidth = Sprite.width / 4;
+	frameWidth = Sprite.width / 5;
 	frameHeight = Sprite.height;
 }
 
@@ -19,7 +20,7 @@ void Monster::Update(float delta)
 		timer = 0.0f;
 		currentFrame = (currentFrame + 1) % 4;
 	}
-	if (spawnTimer >= 20.0f && blobs.size() < 1)
+	if (spawnTimer >= 5.0f && blobs.size() < 1)
 	{
 		Spawn({ (float)(screenWidth + rand() % 100), (float)(rand() % (screenHeight - frameHeight)) });
 		spawnTimer = 0.0f;
@@ -34,7 +35,7 @@ void Monster::Update(float delta)
 				blob.popTimer = 0.0f;
 				blob.popFrame++;
 			}
-			blob.frameRec.x = (6 + blob.popFrame) * frameWidth;
+			blob.frameRec.x = (4 + blob.popFrame) * frameWidth;
 			if (blob.popFrame >= 1)
 			{
 				blob.popping = false;
@@ -108,7 +109,7 @@ bool Monster::CheckPlayerCollision(Rectangle playerBounds)
 {
 	for (auto& blob : blobs)
 	{
-		Rectangle crowRect = { blob.position.x, blob.position.y, (float)frameWidth, (float)frameHeight };
+		Rectangle blobRect = { blob.position.x, blob.position.y, (float)frameWidth, (float)frameHeight };
 		if (CheckCollisionRecs(playerBounds, blobRect))
 		{
 			return true;
