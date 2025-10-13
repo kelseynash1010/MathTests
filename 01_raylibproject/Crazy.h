@@ -1,6 +1,7 @@
 #pragma once
 #include "raylib.cpp/raylib-cpp.hpp"
 
+/* @review [design] The "Player" type is not explicitly referenced here. Could move to .cpp if needed there. */
 #include "Player.h"
 
 class Crazy

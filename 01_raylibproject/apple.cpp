@@ -1,4 +1,5 @@
 #include "apple.h"
+/* @review [design] recommend either querying raylib for screen size or storing it in a "globals" object */
 const int screenWidth = 800;
 const int screenHeight = 449;
 
@@ -7,6 +8,8 @@ Item::Item(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(
 	frameWidth = Sprite.width / 9;
 	frameHeight = Sprite.height;
 }
+
+/* @review [style] indentation is unusual */
 
 void Item::Update(float delta)
 {
@@ -46,6 +49,7 @@ for (auto& apple : apples)
 	apple.position.x -= speed * delta;
 
 }
+/* @review [design] [perf] You can check for this as you update the above, just don't remove until later */
 apples.erase(std::remove_if(apples.begin(), apples.end(), [](const Apple& a)
 	{
 		return a.position.x + a.frameRec.width < 0;
@@ -91,6 +95,7 @@ bool Item::CheckPlayerCollision(Rectangle playerBounds)
 					
 				}
 	}
+	/* @review [design] Does this need to happen here? Aren't we already doing this in Item::Update()? */
 apples.erase(std::remove_if(apples.begin(), apples.end(), [](Apple& a) {return !a.popping && a.health <= 0;}), apples.end());
 return false;
 }

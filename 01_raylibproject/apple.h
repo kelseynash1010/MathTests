@@ -2,6 +2,9 @@
 #include "raylib.cpp/raylib-cpp.hpp"
 
 #include "Player.h"
+
+/* @review [style] mismatch between filename and class declaration */
+
 class Item
 {
 public:
@@ -20,6 +23,10 @@ private:
 	float timer;
 	float frameTime;
 
+	/* @review [design] Do all Items contain their own vector of Apples?
+	 *
+	 * Does this duplicate behavior that we're already defining above in Item?
+	 */
 	struct Apple
 	{
 		Vector2 position;

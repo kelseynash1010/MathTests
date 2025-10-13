@@ -1,3 +1,12 @@
+/*
+ * 
+ * @review [style] Prefer to organize headers in the following order:
+ * - system/compiler        (e.g., cmath)
+ * - third party libraries  (e.g., raylib)
+ * - your libraries         (e.g., Vector)
+ * - your project           (e.g., Bat)
+ */
+#include <iostream>
 #include "raylib.h"
 #include "raylib.cpp/raylib-cpp.hpp"
 
@@ -8,6 +17,9 @@
 #include "apple.h"
 #include "Health.h"
 #include "main.h"
+
+/* @review [style] Prefer constants over macros */
+
 #define MAX_FRAME_DELAY     20
 #define MIN_FRAME_DELAY     1
 enum GameState
@@ -31,11 +43,14 @@ int score = 0;
 int main(void)
 {
 
+    /* @review [style] prefer CamelCase for all identifiers except constants */
+
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
     const int screenHeight = 449;
     int score = 0;
+    /* @review [game] Customize title to suit your game */
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
     int animFrames = 0;
 
@@ -80,6 +95,8 @@ int main(void)
        
         ClearBackground(RAYWHITE);
 
+        /* @review [style] fix inconsistent indentation below */
+
         switch (currentState)
         {
          case START_SCREEN:
@@ -103,12 +120,16 @@ int main(void)
                 currentState = GAMEPLAY;
             }
          } break;
+         /* @review [style] does this "break" statement belong to the START_SCREEN case above? */
 
             case GAMEPLAY:
             {
+            /* @review [logic] [design] no need to clear again here; you already cleared above */
             ClearBackground(RAYWHITE);
             DrawTexture(background, 0, 0, WHITE);
             DrawText("move the bird with arrow keys, Press space while moving to shoot", 10, 10, 20, DARKGRAY);
+
+            /* @review [design] prefer UPDATE first, then draw */
 
             player.Draw();
             bot.Draw();
@@ -126,32 +147,39 @@ int main(void)
             
 
             bot.CheckBulletCollision(player.GetBullets());
+
+            /* @review [logic] this "if statement" isn't doing anything. the following statement is ALWAYS running */
             if (damageCoolDown > 0.0f);
             damageCoolDown -= delta;
 
             crow.CheckBulletCollision(player.GetBullets());
+            /* @review [logic] this "if statement" isn't doing anything. the following statement is ALWAYS running */
             if (damageCoolDown > 0.0f);
             damageCoolDown -= delta;
 
             apple.CheckPlayerCollision(player.GetBounds());
+            /* @review [logic] this "if statement" isn't doing anything. the following statement is ALWAYS running */
             if (damageCoolDown > 0.0f);
             damageCoolDown -= delta;
 
+            /* @review [design] item specific behavior could be defined in an "Apple" type instead of in main */
             if (damageCoolDown <= 0.0f && apple.CheckPlayerCollision(player.GetBounds()))
             {
-                
                 playerHealth++;
+                /* @review [design] prefer variable over magic values that may change */
+                /* @review [game] apples give you i-frames? */
                 damageCoolDown = 5.0f;
             }
             if (damageCoolDown <= 0.0f && bot.CheckPlayerCollision(player.GetBounds()))
             {
-
                 playerHealth--;
+                /* @review [design] prefer variable over magic values that may change */
                 damageCoolDown = 3.0f;
             }
             if (damageCoolDown <= 0.0f && crow.CheckPlayerCollision(player.GetBounds()))
             {
                 playerHealth--;
+                /* @review [design] prefer variable over magic values that may change */
                 damageCoolDown = 2.0f;
             }
             if (playerHealth > maxhealth)
@@ -162,6 +190,7 @@ int main(void)
               {
                 playerHealth = minhealth;
                 
+                /* @review [game] we have to press a key to progress to END SCREEN? */
                if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE))
                 {
                     currentState = END_SCREEN;
