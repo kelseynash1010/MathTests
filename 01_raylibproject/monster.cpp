@@ -5,7 +5,7 @@
 const int screenWidth = 800;
 const int screenHeight = 449;
 
-Monster::Monster(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f), speed(150.0f)
+Monster::Monster(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f), speed(110.0f)
 {
 	frameWidth = Sprite.width / 5;
 	frameHeight = Sprite.height;
@@ -20,9 +20,9 @@ void Monster::Update(float delta)
 		timer = 0.0f;
 		currentFrame = (currentFrame + 1) % 4;
 	}
-	if (spawnTimer >= 5.0f && blobs.size() < 1)
+	if (spawnTimer >= 5.0f && blobs.size() < 3)
 	{
-		Spawn({ (float)(screenWidth + rand() % 100), (float)(rand() % (screenHeight - frameHeight)) });
+		Spawn({ (float)(frameWidth - rand() % 100), (float)(rand() % (screenHeight + frameHeight)) });
 		spawnTimer = 0.0f;
 	}
 	for (auto& blob : blobs)
@@ -45,13 +45,13 @@ void Monster::Update(float delta)
 		blob.currentFrame = currentFrame;
 		blob.frameRec.x = blob.currentFrame * frameWidth;
 
-		blob.position.y += sin(GetTime() + blob.position.x * 2.0f) * 20.0f * delta;
-		blob.position.x -= speed * delta;
+		blob.position.y -= sin(GetTime() + blob.position.x * 2.0f) * 20.0f * delta;
+		blob.position.x += speed * delta;
 
 	}
-	blobs.erase(std::remove_if(blobs.begin(), blobs.end(), [](const Blob& c)
+	blobs.erase(std::remove_if(blobs.begin(), blobs.end(), [](const Blob& b)
 		{
-			return c.position.x + c.frameRec.width < 0;
+			return b.position.x + b.frameRec.width < 0;
 		}), blobs.end());
 }
 
@@ -86,7 +86,7 @@ void Monster::CheckBulletCollision(std::vector<Bullet>& bullets)
 				if (CheckCollisionCircleRec(bullet.position, bullet.radius, blobRect))
 				{
 					bullet.active = false;
-					blob.health -= 5;
+					blob.health -= 1;
 					score += 1;
 					if (blob.health <= 0)
 					{
@@ -102,7 +102,7 @@ void Monster::CheckBulletCollision(std::vector<Bullet>& bullets)
 		}
 	}
 
-	blobs.erase(std::remove_if(blobs.begin(), blobs.end(), [](Blob& c) {return !c.popping && c.health <= 0;}), blobs.end());
+	blobs.erase(std::remove_if(blobs.begin(), blobs.end(), [](Blob& b) {return !b.popping && b.health <= 0;}), blobs.end());
 }
 
 bool Monster::CheckPlayerCollision(Rectangle playerBounds)

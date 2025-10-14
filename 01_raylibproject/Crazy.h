@@ -28,7 +28,7 @@ private:
 		Vector2 position;
 		int currentFrame;
 		Rectangle frameRec;
-		int health = 1;
+		int health = 6;
        bool active = true;
 	   
 

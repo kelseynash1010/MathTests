@@ -4,7 +4,7 @@ const int screenHeight = 449;
 
 Crazy::Crazy(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f), speed(150.0f)
 {
-	frameWidth = Sprite.width / 7;
+	frameWidth = Sprite.width / 12;
 	frameHeight = Sprite.height;
 }
 
@@ -32,7 +32,7 @@ void Crazy::Update(float delta)
 				crow.popTimer = 0.0f;
 				crow.popFrame++;
 			}
-			crow.frameRec.x = (6 + crow.popFrame) * frameWidth;
+			crow.frameRec.x = (11 + crow.popFrame) * frameWidth;
 			if (crow.popFrame >= 1)
 			{
 				crow.popping = false;
@@ -54,9 +54,18 @@ void Crazy::Update(float delta)
 
 void Crazy::Draw()
 {
+	float xScale = 2.0f;
+	float yScale = 2.0f;
+
 	for (auto& crow : crows)
 	{
-		DrawTextureRec(Sprite, { crow.frameRec.x ,0, (float)frameWidth, (float)frameHeight, }, crow.position, WHITE);
+		//DrawTextureRec(Sprite, { crow.frameRec.x ,0, (float)frameWidth, (float)frameHeight, }, crow.position, WHITE);
+		DrawTexturePro(Sprite,
+			{ crow.frameRec.x ,0, (float)frameWidth, (float)frameHeight, },
+			{ crow.position.x ,crow.position.y, (float)frameWidth * xScale, (float)frameHeight * yScale },
+			{ 0,0 },
+			0,
+			WHITE);
 		
 	}
 }
@@ -75,7 +84,7 @@ void Crazy::CheckBulletCollision(std::vector<Bullet>& bullets)
 	for (auto& crow : crows)
 	{
 		if (!crow.active || crow.popping) continue;
-		Rectangle crowRect = { crow.position.x, crow.position.y, (float)frameWidth, (float)frameHeight };
+		Rectangle crowRect = { crow.position.x, crow.position.y, (float)frameWidth * 2.0f, (float)frameHeight * 2.0f };
 		for (auto& bullet : bullets)
 		{
 			if (bullet.active)
@@ -84,15 +93,36 @@ void Crazy::CheckBulletCollision(std::vector<Bullet>& bullets)
 				{
 					bullet.active = false;
 					crow.health -= 1;
-					score += 1;
-					if (crow.health <= 0)
+					
+					if (crow.health -= 1)
 					{
 						crow.popping = true;
 						crow.popTimer = 0.0f;
 						crow.popFrame = 0;
+						crow.active = true;
+						crow.frameRec.x = (6 + crow.popFrame) * frameWidth;
+						if (crow.popFrame >= 5)
+						{
+							crow.popping = false;
+						}
+						continue;
+					}
+					if (crow.health <= 0)
+					{
+						score += 1;
+						crow.popping = true;
+						crow.popTimer = 0.0f;
+						crow.popFrame = 0;
 						crow.active = false;
+						crow.frameRec.x = (11 + crow.popFrame) * frameWidth;
+						if (crow.popFrame >= 1)
+						{
+							crow.popping = false;
+						}
+						continue;
 						
 				    }
+					
 				}
 
 			}
@@ -106,12 +136,11 @@ bool Crazy::CheckPlayerCollision(Rectangle playerBounds)
 {
 	for (auto& crow : crows)
 	{
-		Rectangle crowRect = { crow.position.x, crow.position.y, (float)frameWidth, (float)frameHeight };
+		Rectangle crowRect = { crow.position.x, crow.position.y, (float)frameWidth * 2.0f, (float)frameHeight * 2.0f };
 		if (CheckCollisionRecs(playerBounds, crowRect))
 		{
 			return true;
 		}
 	}
-	
 	return false;
 }

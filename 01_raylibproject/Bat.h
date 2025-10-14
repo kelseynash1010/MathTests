@@ -28,7 +28,7 @@ private:
 		Vector2 position;
 		int currentFrame;
 		Rectangle frameRec;
-		int health = 1;
+		int health = 3;
 		bool active = true; 
 
 		bool popping = false;

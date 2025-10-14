@@ -76,10 +76,11 @@ void Bat::CheckBulletCollision(std::vector<Bullet>& bullets)
 				{
 					bullet.active = false;
 					bot.health -= 1;
-					score += 1;
+					
 
 					if (bot.health <= 0)
 					{
+                        score += 1;
 						bot.popping = true;
 						bot.popTimer = 0.0f;
 						bot.popFrame = 0;

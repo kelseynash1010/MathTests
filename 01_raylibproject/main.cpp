@@ -4,6 +4,7 @@
 #include <cmath>
 #include "Player.h"
 #include "Bat.h"
+#include "monster.h"
 #include "Crazy.h"
 #include "apple.h"
 #include "Health.h"
@@ -42,11 +43,11 @@ int main(void)
     Texture2D background = LoadTexture("background2.png");
     Texture2D playerTexture = LoadTexture("birdhurt.png");
     Texture2D batTexture = LoadTexture("bat3.png");
-    Texture2D crowTexture = LoadTexture("crowdie1.png");
+    Texture2D crowTexture = LoadTexture("crowred.png");
     Texture2D appleTexture = LoadTexture("finalapple.png");
     Texture2D healthdownTexture = LoadTexture("health.png");
     Texture2D healthupTexture = LoadTexture("healthup.png");
-    Texture2D monsterTexture = LoadTexture("m2.png");
+    Texture2D blobTexture = LoadTexture("m3.png");
 
     Texture2D bg = LoadTexture("frame3.png");
     Texture2D btn = LoadTexture("darkbutton.png");
@@ -58,6 +59,7 @@ int main(void)
     Player player(playerTexture, { 200,200 });
     Bat bot(batTexture);
     Crazy crow(crowTexture);
+    Monster blob(blobTexture);
     Item apple(appleTexture);
    
     score = bot.score + crow.score;
@@ -111,6 +113,7 @@ int main(void)
             DrawText("move the bird with arrow keys, Press space while moving to shoot", 10, 10, 20, DARKGRAY);
 
             player.Draw();
+            blob.Draw();
             bot.Draw();
             crow.Draw();
             apple.Draw();
@@ -123,18 +126,22 @@ int main(void)
             bot.Update(delta);
             crow.Update(delta);
             apple.Update(delta);
-            
+            blob.Update(delta);
+
+            blob.CheckBulletCollision(player.GetBullets());
+            if (damageCoolDown > 0.0f)
+            damageCoolDown -= delta;
 
             bot.CheckBulletCollision(player.GetBullets());
-            if (damageCoolDown > 0.0f);
+            if (damageCoolDown > 0.0f)
             damageCoolDown -= delta;
 
             crow.CheckBulletCollision(player.GetBullets());
-            if (damageCoolDown > 0.0f);
+            if (damageCoolDown > 0.0f)
             damageCoolDown -= delta;
 
             apple.CheckPlayerCollision(player.GetBounds());
-            if (damageCoolDown > 0.0f);
+            if (damageCoolDown > 0.0f)
             damageCoolDown -= delta;
 
             if (damageCoolDown <= 0.0f && apple.CheckPlayerCollision(player.GetBounds()))
@@ -144,6 +151,13 @@ int main(void)
                 damageCoolDown = 5.0f;
             }
             if (damageCoolDown <= 0.0f && bot.CheckPlayerCollision(player.GetBounds()))
+            {
+
+                playerHealth--;
+                damageCoolDown = 3.0f;
+            }
+
+            if (damageCoolDown <= 0.0f && blob.CheckPlayerCollision(player.GetBounds()))
             {
 
                 playerHealth--;
@@ -172,7 +186,7 @@ int main(void)
             case END_SCREEN:
             {
                 DrawTexture(ebg, 0, 0, WHITE);
-                
+                DrawText(TextFormat("Final Score: %d", bot.score + crow.score), 290, 300, 30, GREEN);
             } break;
 
 
@@ -181,6 +195,7 @@ int main(void)
     }
         UnloadTexture(playerTexture);
         UnloadTexture(batTexture);
+        UnloadTexture(blobTexture);
         UnloadTexture(crowTexture);
         UnloadTexture(appleTexture);
         UnloadTexture(background);
