@@ -45,6 +45,15 @@ void Crazy::Update(float delta)
 		crow.position.y += sin(GetTime() + crow.position.x * 2.0f) * 20.0f * delta;
 		crow.position.x -= speed * delta;
 		
+
+		if (crow.hurting)
+		{
+
+		}
+
+
+
+
 	}
 	crows.erase(std::remove_if(crows.begin(), crows.end(), [](const Crow& c)
 		{
@@ -54,8 +63,8 @@ void Crazy::Update(float delta)
 
 void Crazy::Draw()
 {
-	float xScale = 2.0f;
-	float yScale = 2.0f;
+	float xScale = 1.5f;
+	float yScale = 1.5f;
 
 	for (auto& crow : crows)
 	{
@@ -65,8 +74,7 @@ void Crazy::Draw()
 			{ crow.position.x ,crow.position.y, (float)frameWidth * xScale, (float)frameHeight * yScale },
 			{ 0,0 },
 			0,
-			WHITE);
-		
+			WHITE);	
 	}
 }
 
@@ -96,39 +104,29 @@ void Crazy::CheckBulletCollision(std::vector<Bullet>& bullets)
 					
 					if (crow.health -= 1)
 					{
-						crow.popping = true;
+						crow.popping = false;
 						crow.popTimer = 0.0f;
 						crow.popFrame = 0;
 						crow.active = true;
-						crow.frameRec.x = (6 + crow.popFrame) * frameWidth;
-						if (crow.popFrame >= 5)
-						{
-							crow.popping = false;
-						}
+						
 						continue;
 					}
 					if (crow.health <= 0)
 					{
-						score += 1;
+						score += 3;
 						crow.popping = true;
 						crow.popTimer = 0.0f;
 						crow.popFrame = 0;
 						crow.active = false;
-						crow.frameRec.x = (11 + crow.popFrame) * frameWidth;
-						if (crow.popFrame >= 1)
-						{
-							crow.popping = false;
-						}
-						continue;
 						
+						continue;
 				    }
 					
 				}
 
 			}
 		}
-	}
-    
+	}  
 	crows.erase(std::remove_if(crows.begin(), crows.end(), [](Crow& c) {return !c.popping && c.health <= 0;}), crows.end());
 }
 

@@ -12,8 +12,11 @@ public:
 	void Spawn(Vector2 spawnPos);
 	void CheckBulletCollision(std::vector<Bullet>& bullets);
 	bool CheckPlayerCollision(Rectangle playerBounds);
+	const int screenWidth = 800;
 	float speed;
 	int score = 0;
+	float leftBound = 0;
+	float rightBound = screenWidth - 50 - frameWidth;
 private:
 	Texture2D Sprite;
 	Rectangle frameRec;
@@ -21,6 +24,7 @@ private:
 	int currentFrame;
 	float timer;
 	float frameTime;
+	
 
 
 	struct Blob
@@ -30,7 +34,8 @@ private:
 		Rectangle frameRec;
 		int health = 5;
 		bool active = true;
-
+		bool movingRight = true;
+		bool movingLeft = true;
 
 		bool popping = false;
 		float popTimer = 0.0f;

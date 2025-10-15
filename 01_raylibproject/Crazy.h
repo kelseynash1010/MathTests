@@ -28,13 +28,17 @@ private:
 		Vector2 position;
 		int currentFrame;
 		Rectangle frameRec;
-		int health = 6;
+		int health = 12;
        bool active = true;
 	   
+	   bool hurting = false;
+	   float hurtTimer = 0.0f;
+	   float hurtFrameTime = 0.1f;
+	   int hurtFrame = 0;
 
 	   bool popping = false;
 	   float popTimer = 0.0f;
-	   float popFrameTime = 0.3f;
+	   float popFrameTime = 0.1f;
 	   int popFrame = 0;
 	};
 	std::vector<Crow> crows;

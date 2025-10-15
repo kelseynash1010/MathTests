@@ -22,7 +22,7 @@ void Monster::Update(float delta)
 	}
 	if (spawnTimer >= 5.0f && blobs.size() < 3)
 	{
-		Spawn({ (float)(frameWidth - rand() % 100), (float)(rand() % (screenHeight + frameHeight)) });
+		Spawn({ -frameWidth - (float)(rand() % 100), (float)(rand() % (screenHeight - frameHeight)) });
 		spawnTimer = 0.0f;
 	}
 	for (auto& blob : blobs)
@@ -43,15 +43,34 @@ void Monster::Update(float delta)
 			continue;
 		}
 		blob.currentFrame = currentFrame;
+
 		blob.frameRec.x = blob.currentFrame * frameWidth;
-
+		
 		blob.position.y -= sin(GetTime() + blob.position.x * 2.0f) * 20.0f * delta;
-		blob.position.x += speed * delta;
-
+		if (blob.movingRight)
+		{		
+			 blob.position.x += speed * delta;
+		 if (blob.position.x >= rightBound)
+		 {
+			
+			 blob.position.x = rightBound;
+			 blob.movingRight = false;
+			 
+		 }
+		}
+		else
+		{           
+			blob.position.x -= speed * delta;
+			if (blob.position.x <= leftBound)
+			{
+				blob.position.x = leftBound;
+				blob.movingRight = true;
+			}
+		}	
 	}
 	blobs.erase(std::remove_if(blobs.begin(), blobs.end(), [](const Blob& b)
 		{
-			return b.position.x + b.frameRec.width < 0;
+			return !b.popping && b.health <= 0;
 		}), blobs.end());
 }
 
@@ -60,7 +79,6 @@ void Monster::Draw()
 	for (auto& blob : blobs)
 	{
 		DrawTextureRec(Sprite, { blob.frameRec.x ,0, (float)frameWidth, (float)frameHeight, }, blob.position, WHITE);
-
 	}
 }
 
@@ -87,9 +105,10 @@ void Monster::CheckBulletCollision(std::vector<Bullet>& bullets)
 				{
 					bullet.active = false;
 					blob.health -= 1;
-					score += 1;
+					
 					if (blob.health <= 0)
 					{
+						score += 5;
 						blob.popping = true;
 						blob.popTimer = 0.0f;
 						blob.popFrame = 0;

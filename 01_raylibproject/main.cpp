@@ -9,13 +9,15 @@
 #include "apple.h"
 #include "Health.h"
 #include "main.h"
+#include "skull.h"
 #define MAX_FRAME_DELAY     20
 #define MIN_FRAME_DELAY     1
 enum GameState
 {
     START_SCREEN,
     GAMEPLAY,
-    END_SCREEN
+    END_SCREEN,
+    EVIL_SCREEN
 };
 
 //------------------------------------------------------------------------------------
@@ -27,8 +29,9 @@ int maxhealth = 10;
 int minhealth = 0;
 float damageCoolDown = 0.0f;
 bool gameOver = true;
-int score = 0;
-
+int playerScore;
+int maxScore = 5;
+ int score = 0;
 int main(void)
 {
 
@@ -36,7 +39,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
     const int screenHeight = 449;
-    int score = 0;
+   
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
     int animFrames = 0;
 
@@ -54,6 +57,13 @@ int main(void)
     Texture2D btnHover = LoadTexture("lightbutton.png");
     Texture2D ebg = LoadTexture("died.png");
 
+    Texture2D gift = LoadTexture("skullbox.png");
+    Rectangle buttonBounds1 = {
+      screenWidth / 2 - gift.width / 2.0f,
+      screenHeight / 2 + 50,
+      (float)gift.width,
+      (float)gift.height
+    };
     Texture2D turret = LoadTexture("turret.png");
 
     Player player(playerTexture, { 200,200 });
@@ -61,9 +71,10 @@ int main(void)
     Crazy crow(crowTexture);
     Monster blob(blobTexture);
     Item apple(appleTexture);
+    Skull skull(gift, {300,300});
    
-    score = bot.score + crow.score;
- 
+    playerScore = bot.score + crow.score + blob.score;
+   
     Rectangle buttonBounds = {
        screenWidth / 2 - btn.width / 2.0f,
        screenHeight / 2 + 50,
@@ -120,7 +131,7 @@ int main(void)
 
 
             DrawText(TextFormat("Health: %d", playerHealth), 10, 30, 20, RED);
-            DrawText(TextFormat("Score: %d", bot.score + crow.score), 10, 50, 20, LIGHTGRAY);
+            DrawText(TextFormat("Score: %d", bot.score + crow.score + blob.score), 10, 50, 20, LIGHTGRAY);
 
             player.Update(delta);
             bot.Update(delta);
@@ -172,21 +183,40 @@ int main(void)
             {
                 playerHealth = maxhealth;
             }
-              if (playerHealth <= minhealth)
-              {
-                playerHealth = minhealth;
+           
+             if (bot.score + crow.score + blob.score >= maxScore)
+             {
                 
-               if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE))
+                if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE))
                 {
-                    currentState = END_SCREEN;
+                    currentState = EVIL_SCREEN;
                 }
-              }          
+             }
+               if (playerHealth <= minhealth)
+               {
+                  playerHealth = minhealth;
+                
+                  if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE))
+                  {
+                    currentState = END_SCREEN;
+                  }
+               }          
             } break;
+
+            case EVIL_SCREEN:
+            {
+                DrawTexture(background, 0, 0, WHITE);
+                DrawText(TextFormat("Here is a gift, Click on it to open..."), 140, 300, 30, RED);
+                skull.Draw();
+
+                
+            }break;
+
 
             case END_SCREEN:
             {
                 DrawTexture(ebg, 0, 0, WHITE);
-                DrawText(TextFormat("Final Score: %d", bot.score + crow.score), 290, 300, 30, GREEN);
+                DrawText(TextFormat("Final Score: %d", bot.score + crow.score + blob.score), 290, 300, 30, GREEN);
             } break;
 
 

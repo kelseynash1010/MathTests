@@ -141,6 +141,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="monster.cpp" />
     <ClCompile Include="Player.cpp" />
+    <ClCompile Include="skull.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="apple.h" />
@@ -150,6 +151,7 @@
     <ClInclude Include="main.h" />
     <ClInclude Include="monster.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="skull.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
