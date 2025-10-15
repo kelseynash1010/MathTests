@@ -1,8 +1,6 @@
 #pragma once
 #include "raylib.cpp/raylib-cpp.hpp"
 
-#include "Player.h"
-
 class Crazy
 {
 public:

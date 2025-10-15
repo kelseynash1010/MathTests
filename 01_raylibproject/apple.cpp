@@ -1,4 +1,5 @@
 #include "apple.h"
+/* @review [design] recommend either querying raylib for screen size or storing it in a "globals" object */
 const int screenWidth = 800;
 const int screenHeight = 449;
 
@@ -8,44 +9,46 @@ Item::Item(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(
 	frameHeight = Sprite.height;
 }
 
+/* @review [style] indentation is unusual */
+
 void Item::Update(float delta)
 {
-timer += delta;
-spawnTimer += delta;
-if (timer >= frameTime)
-{
-	timer = 0.0f;
-	currentFrame = (currentFrame + 1) % 4;
-}
-if (spawnTimer >= 10.0f && apples.size() < 1)
-{
-	Spawn({ (float)(screenWidth + rand() % 100), (float)(rand() % (screenHeight - frameHeight)) });
-	spawnTimer = 0.0f;
-}
-for (auto& apple : apples)
-{
-	if (apple.popping)
-	{
-		apple.popTimer += delta;
-		if (apple.popTimer >= apple.popFrameTime)
+	timer += delta;
+	spawnTimer += delta;
+		if (timer >= frameTime)
 		{
-			apple.popTimer = 0.0f;
-			apple.popFrame++;
+			timer = 0.0f;
+			currentFrame = (currentFrame + 1) % 4;
 		}
-		apple.frameRec.x = (5 + apple.popFrame) * frameWidth;
-		if (apple.popFrame >= 4)
-		{
-			apple.popping = false;
-		}
-		continue;
-	}
-	apple.currentFrame = currentFrame;
-	apple.frameRec.x = apple.currentFrame * frameWidth;
+			if (spawnTimer >= 10.0f && apples.size() < 1)
+			{
+				Spawn({ (float)(screenWidth + rand() % 100), (float)(rand() % (screenHeight - frameHeight)) });
+				spawnTimer = 0.0f;
+			}
+				for (auto& apple : apples)
+				{
+					if (apple.popping)
+					{
+						apple.popTimer += delta;
+						if (apple.popTimer >= apple.popFrameTime)
+						{
+							apple.popTimer = 0.0f;
+							apple.popFrame++;
+						}
+							apple.frameRec.x = (5 + apple.popFrame) * frameWidth;
+							if (apple.popFrame >= 4)
+							{
+								apple.popping = false;
+							}
+							continue;
+					}
+							apple.currentFrame = currentFrame;
+						apple.frameRec.x = apple.currentFrame * frameWidth;
 
-	apple.position.y += sin(GetTime() + apple.position.x * 2.0f) * 20.0f * delta;
-	apple.position.x -= speed * delta;
-
+					apple.position.y += sin(GetTime() + apple.position.x * 2.0f) * 20.0f * delta;
+				apple.position.x -= speed * delta;
 }
+/* @review [design] [perf] You can check for this as you update the above, just don't remove until later */
 apples.erase(std::remove_if(apples.begin(), apples.end(), [](const Apple& a)
 	{
 		return a.position.x + a.frameRec.width < 0;
@@ -82,7 +85,7 @@ bool Item::CheckPlayerCollision(Rectangle playerBounds)
 				return true;
 				
 			}
-		if (apple.health < 0)
+				if (apple.health < 0)
 				{
 					apple.popping = true;
 					apple.popTimer = 0.0f;
@@ -91,6 +94,7 @@ bool Item::CheckPlayerCollision(Rectangle playerBounds)
 					
 				}
 	}
+	/* @review [design] Does this need to happen here? Aren't we already doing this in Item::Update()? */
 apples.erase(std::remove_if(apples.begin(), apples.end(), [](Apple& a) {return !a.popping && a.health <= 0;}), apples.end());
 return false;
 }

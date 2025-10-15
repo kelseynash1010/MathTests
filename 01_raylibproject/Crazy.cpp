@@ -55,6 +55,7 @@ void Crazy::Update(float delta)
 
 
 	}
+	/* @review [design] [perf] Like Apple, you can check for this as you update the above, just don't remove until later */
 	crows.erase(std::remove_if(crows.begin(), crows.end(), [](const Crow& c)
 		{
 			return c.position.x + c.frameRec.width < 0;
@@ -126,7 +127,12 @@ void Crazy::CheckBulletCollision(std::vector<Bullet>& bullets)
 
 			}
 		}
+<<<<<<< HEAD
 	}  
+=======
+	}
+	/* @review [design] [perf] Like before, you can check for this as you update the above, just don't remove until later */
+>>>>>>> 3ac1976b8e68341294964c7ba67689d78bb798b7
 	crows.erase(std::remove_if(crows.begin(), crows.end(), [](Crow& c) {return !c.popping && c.health <= 0;}), crows.end());
 }
 

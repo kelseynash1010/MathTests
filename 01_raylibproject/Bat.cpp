@@ -18,6 +18,7 @@ void Bat::Update(float delta)
 	}
 	if (spawnTimer >= 1.0f && bots.size() < 15)
 	{
+		/* @review [design] Recommend these spawn parameters are stored as variables, not as magic values in the code */
 		Spawn({ (float)(rand() % 700 + 50), (float)(rand() % 300 + 50) });
 		spawnTimer = 0.0f;
 	}
@@ -90,7 +91,7 @@ void Bat::CheckBulletCollision(std::vector<Bullet>& bullets)
 			}
 		}
 	}
-	
+
 	bots.erase(std::remove_if(bots.begin(), bots.end(), [](Bot& b) {return !b.popping && b.health <= 0;}), bots.end());
 }
 

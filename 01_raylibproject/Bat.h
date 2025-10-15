@@ -12,7 +12,7 @@ public:
 	void Spawn(Vector2 spawnPos);
 	void CheckBulletCollision(std::vector<Bullet>& bullets);
 	bool CheckPlayerCollision(Rectangle playerBounds);
-	int score = 0;
+	int score = 0; /* @review [design] What is the meaning of score on a bat?*/
 
 private:
 	Texture2D Sprite;
@@ -22,7 +22,7 @@ private:
 	float timer;
 	float frameTime;
 	
-	 
+	/* @review [design] Is this the same logic as an Apple? */
 	struct Bot
 	{
 		Vector2 position;
