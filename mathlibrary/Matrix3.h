@@ -1,6 +1,6 @@
 #pragma once
 #include <cassert>
-namespace kelseymath
+namespace MathClasses
 {
 
 

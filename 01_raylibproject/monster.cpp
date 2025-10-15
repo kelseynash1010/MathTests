@@ -1,6 +1,6 @@
 #include "monster.h"
 
-// example change
+
 
 const int screenWidth = 800;
 const int screenHeight = 449;

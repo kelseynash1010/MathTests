@@ -1,6 +1,6 @@
 #pragma once
 #include <cmath>
-namespace kelseymath
+namespace MathClasses
 {
     struct Vector3 {
         float x, y, z;

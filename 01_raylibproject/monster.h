@@ -35,7 +35,7 @@ private:
 		int health = 5;
 		bool active = true;
 		bool movingRight = true;
-		bool movingLeft = true;
+		
 
 		bool popping = false;
 		float popTimer = 0.0f;

@@ -21,7 +21,7 @@
 #include "apple.h"
 #include "Health.h"
 #include "main.h"
-#include "skull.cpp"
+#include "skull.h"
 
 
 
@@ -48,8 +48,8 @@ int minhealth = 0;
 float damageCoolDown = 0.0f;
 bool gameOver = true;
 int playerScore;
-int maxScore = 5;
- int score = 0;
+int maxScore = 30;
+int score = 0;
 int main(void)
 {
 
@@ -82,14 +82,27 @@ int main(void)
     Texture2D btnHover = LoadTexture("lightbutton.png");
     Texture2D ebg = LoadTexture("died.png");
 
-    Texture2D gift = LoadTexture("skullbox.png");
+    Texture2D box = LoadTexture("box.png");
 
-    Rectangle buttonBounds1 = {
-      screenWidth / 2 - gift.width / 2.0f,
-      screenHeight / 2 + 50,
-      (float)gift.width,
-      (float)gift.height
-    };
+
+    Texture2D skull = LoadTexture("skull1.png");
+        const int  totalFrames = 5;
+    const int frameWidth = skull.width / totalFrames;
+    const int frameHeight = skull.height;
+
+    Rectangle frameRec = { 0.0f, 0.0f, (float)frameWidth, (float)frameHeight };
+    Vector2 spritePos = { 340.0f, 200.0f };
+
+    Vector2 buttonPos = { 350, 200 };
+    Rectangle button = { buttonPos.x, buttonPos.y, (float)box.width, (float)box.height };
+    bool buttonVisible = true;
+    bool spriteVisible = false;
+
+    float frameTime = 0.2f;
+    float timer = 0.0f;
+    int currentFrame = 0;
+    bool spriteKilled = false;
+
     Texture2D turret = LoadTexture("turret.png");
 
     Player player(playerTexture, { 200,200 });
@@ -97,7 +110,7 @@ int main(void)
     Crazy crow(crowTexture);
     Monster blob(blobTexture);
     Item apple(appleTexture);
-    Skull skull(gift, {300,300});
+    
    
     playerScore = bot.score + crow.score + blob.score;
    
@@ -261,22 +274,44 @@ int main(void)
             {
                 DrawTexture(background, 0, 0, WHITE);
                 DrawText(TextFormat("Here is a gift, Click on it to open..."), 140, 300, 30, RED);
-                if (gift.active && !gift.animating && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    Vector2 mouse = GetMousePosition();
-                    if (CheckCollisionPointRec(mouse, gift.GetRect())) {
-                        gift.StartAnimation();
+                if (buttonVisible && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+                {
+                    Vector2 mousePos = GetMousePosition();
+                    if (CheckCollisionPointRec(mousePos, button)) 
+                    {
+                        buttonVisible = false;
+                        spriteVisible = true;
                     }
                 }
-                gift.Update(delta);
-                player.Update(delta);
-                if (!gift.active && !follower.active) {
-                    follower.position = gift.position;
-                    follower.active = true;
+                if (spriteVisible && !spriteKilled && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    Vector2 mousePos = GetMousePosition();
+                    Rectangle spriteBounds = { spritePos.x, spritePos.y, (float)frameWidth, (float)frameHeight };
+                    if (CheckCollisionPointRec(mousePos, spriteBounds)) {
+                        spriteKilled = true;
+                        currentFrame = 3; 
+                    }
                 }
-                follower.Update(player.position, delta);
-                
-                gift.Draw();
-                player.Draw();
+
+                if (spriteVisible && !spriteKilled)
+                {
+                    timer += delta;
+                    if (timer >= frameTime)
+                    {
+                        timer = 0.0f;
+                        currentFrame++;
+                        if (currentFrame > 2) currentFrame = 0;
+                    }
+                }
+                frameRec.x = (float)currentFrame * frameWidth;
+
+                if (buttonVisible)
+                {
+                    DrawTexture(box, (int)buttonPos.x, (int)buttonPos.y, WHITE);
+                }
+                if (spriteVisible)
+                {
+                    DrawTextureRec(skull, frameRec, spritePos, WHITE);
+                }
             }break;
 
 
