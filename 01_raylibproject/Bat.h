@@ -1,7 +1,9 @@
 #pragma once
 #include "raylib.cpp/raylib-cpp.hpp"
-#include "matrix3.h"
 #include "Player.h"
+#include "matrix3.h"
+#include "Vector2.h"
+#include "Vector3.h"
 
 class Bat
 {
