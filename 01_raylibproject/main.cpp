@@ -86,6 +86,7 @@ int main(void)
 
 
     Texture2D skull = LoadTexture("skull1.png");
+    Rectangle skullBounds = {spritePos.x, spritePos.y, (float)frameWidth, (float)frameHeight };
         const int  totalFrames = 5;
     const int frameWidth = skull.width / totalFrames;
     const int frameHeight = skull.height;
@@ -102,7 +103,7 @@ int main(void)
     float timer = 0.0f;
     int currentFrame = 0;
     bool spriteKilled = false;
-
+   
     Texture2D turret = LoadTexture("turret.png");
 
     Player player(playerTexture, { 200,200 });
@@ -262,18 +263,17 @@ int main(void)
                if (playerHealth <= minhealth)
                {
                   playerHealth = minhealth;
-                
-                  if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE))
-                  {
-                    currentState = END_SCREEN;
-                  }
+                  currentState = END_SCREEN;
+                  
                }          
             } break;
 
             case EVIL_SCREEN:
             {
+                player.Draw();
                 DrawTexture(background, 0, 0, WHITE);
                 DrawText(TextFormat("Here is a gift, Click on it to open..."), 140, 300, 30, RED);
+                 static float skulldamageCooldown = 0.0f;
                 if (buttonVisible && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
                 {
                     Vector2 mousePos = GetMousePosition();
@@ -311,6 +311,38 @@ int main(void)
                 if (spriteVisible)
                 {
                     DrawTextureRec(skull, frameRec, spritePos, WHITE);
+                }
+                if (spriteVisible && !spriteKilled)
+                {
+                    Vector2 direction = 
+                    {
+                    playerpos.x - spritePos.x,
+                    playerPos.y - spritePos.y
+                    };
+                    float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
+                    if (length > 0)
+                    {
+                        direction.x /= length;
+                        direction.y /= length;
+                        float speed = 100.0f;
+                        spritePos.x += direction.x * speed * delta;
+                        spritePos.y += direction.y * speed * delta;
+                    }
+                }
+                if (spriteVisible && !spriteKIlled && CheckCollisionRecs(playerBounds, skullBounds))
+                {
+                    if (skulldamageCooldown <= 0.0f)
+                    {
+                        playerHealth--;
+                        skulldamageCooldown = 1.0f;
+                    }  
+                }
+                if (skulldamageCooldown > 0.0f)
+                    skulldamageCooldown -= delta;
+                if (playerHealth <= minHealth)
+                {
+                    playerHealth = minHealth;
+                    currentState = END_SCREEN;
                 }
             }break;
 
