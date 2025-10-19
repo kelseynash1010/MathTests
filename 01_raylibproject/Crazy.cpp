@@ -1,7 +1,8 @@
 #include "Crazy.h"
+#include <cmath>
 const int screenWidth = 800;
 const int screenHeight = 449;
-
+using namespace MathClasses;
 Crazy::Crazy(Texture2D SpriteSheet) : Sprite(SpriteSheet), currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f), speed(150.0f)
 {
 	frameWidth = Sprite.width / 12;
@@ -42,14 +43,14 @@ void Crazy::Update(float delta)
 		crow.currentFrame = currentFrame;
 		crow.frameRec.x = crow.currentFrame * frameWidth;
 
-		crow.position.y += sin(GetTime() + crow.position.x * 2.0f) * 20.0f * delta;
+		float waveOffset = sinf(GetTime() + crow.position.x * 2.0f) * 20.0f * delta;
+		crow.position.y += waveOffset;
 		crow.position.x -= speed * delta;
-		
-
 	}
-	/* @review [design] [perf] Like Apple, you can check for this as you update the above, just don't remove until later */
+
+	
 	crows.erase(std::remove_if(crows.begin(), crows.end(), [](const Crow& c)
-		{
+	    {
 			return c.position.x + c.frameRec.width < 0;
 		}), crows.end());
 }
