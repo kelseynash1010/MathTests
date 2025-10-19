@@ -1,5 +1,10 @@
 #include "Bat.h"
 #include "Player.h"
+#include "Vector2.h"
+#include "Vector3.h"
+#include "Matrix3.h"
+
+using namespace MathClasses;
 
 Bat::Bat(Texture2D SpriteSheet) : Sprite(SpriteSheet),  currentFrame(0), timer(0.0f), frameTime(0.1f), spawnTimer(0.0f)
 {
@@ -11,6 +16,7 @@ void Bat::Update(float delta)
 {
 	timer += delta;
 	spawnTimer += delta;
+
 	if (timer >= frameTime)
 	{
 		timer = 0.0f;
@@ -18,10 +24,10 @@ void Bat::Update(float delta)
 	}
 	if (spawnTimer >= 1.0f && bots.size() < 15)
 	{
-		/* @review [design] Recommend these spawn parameters are stored as variables, not as magic values in the code */
-		Spawn({ (float)(rand() % 700 + 50), (float)(rand() % 300 + 50) });
+		Spawn(Vector2{ static_cast<float>(rand() % 700 + 50), static_cast<float>(rand() % 300 + 50) });
 		spawnTimer = 0.0f;
 	}
+	Vector2 center{ 400.0f, 300.0f };
 	for (auto& bot : bots)
 	{
 		if (bot.popping)
@@ -33,6 +39,7 @@ void Bat::Update(float delta)
 				bot.popFrame++;
 			}
 			bot.frameRec.x = (4 + bot.popFrame) * frameWidth;
+
 			if (bot.popFrame >= 1)
 			{
 				bot.popping = false;
@@ -41,14 +48,24 @@ void Bat::Update(float delta)
 		}
 		bot.currentFrame = currentFrame;
 		bot.frameRec.x = bot.currentFrame * frameWidth;
-		bot.position.y += sin(GetTime() + bot.position.x * 2.0f) * 20.0f * delta;
+		Vector2 relPos = bot.position - center;
+		Vector3 relPos3(relPos.x, relPos.y, 1.0f);
+		float rotationSpeed = 1.0f; 
+		Matrix3 rot = Matrix3::MakeRotateZ(rotationSpeed * delta);
+		Vector3 newPos3 = rot * relPos3;
+		bot.position = center + Vector2
+		{ 
+			newPos3.x, newPos3.y 
+		};
 	}
 }
+
 
 void Bat::Draw()
 {
 	for (auto& bot : bots)
 	{
+		::Vector2 drawPos = {bot.position.x, bot.position.y};
 		DrawTextureRec(Sprite, { bot.frameRec.x ,0, (float)frameWidth, (float)frameHeight, }, bot.position, WHITE);
 	}
 }
