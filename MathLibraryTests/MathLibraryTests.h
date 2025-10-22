@@ -5,7 +5,12 @@
  * 
  * Include your math headers here.
  */
-
+#include "Vector2.h"
+#include "Vector3.h"
+#include "Vector4.h"
+#include "Matrix3.h"
+#include "Matrix4.h"
+#include "color.h"
 namespace MathClasses
 {
 	/*
@@ -21,12 +26,12 @@ namespace MathClasses
 	 * affect their references to the following types:
 	 */
 
-	// using Vector2 = YourVector2;
-	// using Vector3 = YourVector3;
-	// using Vector4 = YourVector4;
+	 using Vector2 = aie::Vector2;
+	 using Vector3 = aie::Vector3;
+	 using Vector4 = aie::Vector4;
 	
-	// using Matrix3 = YourMatrix3;
-	// using Matrix4 = YourMatrix4;
+	 using Matrix3 = aie::Matrix3;
+	 using Matrix4 = aie::Matrix4;
 	
-	// using Color   = YourColor;
+	 using Color   = aie::Color;
 }
